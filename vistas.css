@@ -101,7 +101,7 @@ dialog #sst{padding:0;max-width:none}
 .deitar dialog[open]{inset:auto;left:50%;top:50%;margin:0;transform:translate(-50%,-50%) rotate(90deg);width:min(640px,calc(100vh - 40px));max-width:none;padding:16px 20px;max-height:calc(100vw - 16px);overflow-y:auto}
 .deitar #toast{left:36px;top:50%;bottom:auto;width:max-content;max-width:calc(100vh - 40px);transform:translate(-50%,-50%) rotate(90deg)}
 /* só o que se pode clicar apanha cliques: luzes e sombras ficam de fora */
-.scene>*{pointer-events:none}.scene>:is(#gaveta,#gaveta2,#gaveta3,#moldura,#relogio,#livros,#babel){pointer-events:auto}
+.scene>*{pointer-events:none}.scene>:is(#gaveta,#gaveta2,#gaveta3,#moldura,#relogio,#livros,#babel,#placa){pointer-events:auto}#placa{cursor:pointer;outline:none}#placa:focus-visible rect:nth-of-type(2){stroke:#fff;stroke-width:2}
 .lv{pointer-events:auto;cursor:pointer;outline:none;transition:transform .25s}.lv:is(:hover,:focus-visible){transform:translateY(-7px)}
 #nuvens{opacity:0;transition:opacity 2s;animation:vento 90s ease-in-out infinite alternate}@keyframes vento{from{transform:translateX(-22px)}to{transform:translateX(26px)}}.nevoa #clar{opacity:.4!important}
 .plan li>strong{white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -114,6 +114,8 @@ dialog #sst{padding:0;max-width:none}
 @keyframes raio{0%{opacity:0}6%{opacity:1}35%{opacity:.75}100%{opacity:0}}@keyframes clar{0%{opacity:0}8%{opacity:.5}100%{opacity:0}}@keyframes clar2{0%{opacity:0}8%{opacity:.13}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.zap :is(#raio,#clar,#clar2){animation:none!important}}
 /* Babel */
+.susto .pose{transition-duration:.12s!important}.medo,.susto :is(.eo,.ec,.boca){display:none!important}.susto .medo{display:inline!important}.tail path{transition:stroke-width .5s}.susto .tail path{stroke-width:27;transition-duration:.12s}.susto .cat{animation:salto .42s ease-out}.susto .head{animation:treme .16s linear 9}@keyframes salto{35%{transform:translateY(-13px)}}@keyframes treme{25%{transform:translateX(-.9px)}75%{transform:translateX(.9px)}}@media(prefers-reduced-motion:reduce){.susto :is(.cat,.head){animation:none}}
+
 #babel{cursor:pointer;outline:none}.pose{opacity:0;transition:opacity .7s;pointer-events:none}#babel[data-p=sent] .pose[data-p=sent],#babel[data-p=deit] .pose[data-p=deit],#babel[data-p=dorme] .pose[data-p=dorme]{opacity:1;pointer-events:auto}
 .ec,.pose[data-p=dorme] .eo,.ron .eo{display:none}.pose[data-p=dorme] .ec,.ron .ec{display:inline}
 .ron .cat{animation:ronron .13s linear infinite}@keyframes ronron{0%,100%{transform:translate(-.7px,0)}50%{transform:translate(.7px,.5px) scaleY(1.004)}}.pose[data-p=dorme] .head{animation:none}
@@ -197,6 +199,8 @@ dialog.larga{width:min(760px,calc(100vw - 20px))}.dh2{gap:14px;display:flex;just
 .porg{margin:14px 0 0;padding:10px 14px;border-radius:12px;background:var(--field);color:var(--ink);font-weight:600}
 /* gaveta dos links */
 .lks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:16px}.lk{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;border-radius:14px;background:var(--field);color:inherit;font-weight:600;text-align:left;text-decoration:none;min-width:0}.lk:hover{box-shadow:inset 0 0 0 2px var(--sun)}.lk i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;color:#fff;font-style:normal;font-weight:700;font-size:18px}.lk .lg,.lgl .lg{background:#fff no-repeat;background-size:432px 396px;overflow:hidden}.lg img{display:block;width:36px;height:36px;object-fit:contain}.lgl{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.lgl i{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;color:#fff;font-style:normal;font-weight:700;font-size:18px}.lk span{min-width:0;overflow-wrap:anywhere;line-height:1.25}.lk.md{box-shadow:inset 0 0 0 1.5px var(--edge)}
+/* deslizar entre separadores: o browser não anda para trás com o mesmo gesto */
+html,body{overscroll-behavior-x:none}main{overflow-x:clip}
 /* só nesta versão */
 #sync{display:none}#gcal{display:grid;gap:8px;margin-top:10px}#gcal p{margin:0;overflow-wrap:anywhere}#gcal button{background:var(--railfield);color:var(--railink);border-radius:12px;min-height:44px;padding:0 14px;font-weight:600}#dados{display:grid;gap:10px}#dados .tools{margin:0;display:flex;flex-wrap:wrap;gap:8px}#dados button{background:var(--railfield);color:var(--railink);border-radius:12px;min-height:44px;padding:0 14px;font-weight:600}#dados p{margin:0}
 .men .nm{background:none;color:inherit;text-align:left;padding:4px 0;font:inherit;display:grid;justify-items:start;grid-column:auto;justify-self:stretch}.men .nm:hover b{text-decoration:underline}
