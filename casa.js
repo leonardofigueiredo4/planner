@@ -1,0 +1,12 @@
+/* Os teus dados: cópia de segurança, reposição e instalação como app. */
+{
+const {h,$,toast,mem,rel}=P,box=$('dados');
+const est=h('p',{class:'hint'}),pinta=()=>{const t=+mem.get('copia')||0;est.textContent='Está tudo guardado só neste aparelho e neste browser. '+(t?'Última cópia: '+rel(new Date(t)).toLowerCase()+'.':'Ainda não fizeste nenhuma cópia.')};
+async function guarda(){try{const t=await LOCAL.copia(),d=P.ymd(new Date()),nome='planner-'+d+'.json',b=new Blob([t],{type:'application/json'}),a=h('a',{href:URL.createObjectURL(b),download:nome});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);mem.set('copia',String(Date.now()));pinta();toast('Cópia guardada nas transferências.')}catch{toast('Não consegui fazer a cópia.')}}
+const fi=h('input',{type:'file',id:'cfile',accept:'.json,application/json',hidden:true,onchange:async()=>{const f=fi.files[0];fi.value='';if(!f)return;let j;try{j=LOCAL.le(await f.text())}catch(e){return toast(e?.user||'Não consegui abrir este ficheiro.')}
+  const go=h('button',{type:'button',class:'go',onclick:async()=>{go.disabled=true;try{await LOCAL.repoe(j);location.reload()}catch{go.disabled=false;toast('Não consegui repor a cópia. Ficou tudo como estava.')}}},'Repor'),D=h('dialog',{'aria-label':'Repor uma cópia'},h('form',{method:'dialog'},h('h2',{},'Repor esta cópia?'),h('p',{class:'note'},'É de '+new Date(j.feita).toLocaleString('pt-PT',{dateStyle:'long',timeStyle:'short'})+'. Troca tudo o que está agora neste aparelho.'),h('div',{class:'act'},h('span',{class:'sp'}),h('button',{type:'button',onclick:()=>D.close()},'Fechar'),go)));D.addEventListener('close',()=>D.remove());document.body.append(D);D.showModal()}});
+box.replaceChildren(est,h('div',{class:'tools'},h('button',{type:'button',onclick:guarda},'Guardar cópia'),h('button',{type:'button',onclick:()=>fi.click()},'Repor cópia'),fi),h('p',{class:'hint'},'Para passar para outro aparelho, guarda aqui e repõe lá.'));pinta();
+LOCAL.abre.then(()=>navigator.storage?.persist?.().catch(()=>{}),()=>{const m=$('msg');m.hidden=false;$('mtx').textContent='Este browser não deixa guardar dados (pode ser uma janela privada). O que escreveres aqui perde-se.'});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();const b=$('install');b.hidden=false;b.onclick=async()=>{b.hidden=true;e.prompt()}});
+if('serviceWorker'in navigator&&/^http/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
