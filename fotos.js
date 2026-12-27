@@ -19,7 +19,7 @@ async function tira(x){
   try{await P.db().doc('fotos/'+x.id).delete();await as?.delete(x.id).catch(()=>{});toast('Foto apagada.')}catch{toast('Não consegui apagar a foto.')}}
 function open(ver='tema'){
   if(D)return;const te=h('div',{class:'imp'},h('div',{id:'aspeto'})),sg=h('div',{class:'seg'});
-  const mostra=v=>{ver=v;te.hidden=v!=='tema';cx.hidden=v!=='fotos';rl.hidden=v!=='relogio';if(v==='relogio')P.relogios(rl);sg.replaceChildren(...[['tema','Tema'],['relogio','Relógio'],['fotos','Fotos']].map(([k,n])=>h('button',{type:'button','aria-pressed':String(k===v),onclick:()=>mostra(k)},n)))};
+  const mostra=v=>{ver=v;te.hidden=v!=='tema';cx.hidden=v!=='fotos';rl.hidden=v!=='relogio';if(v==='relogio')P.relogios(rl);sg.replaceChildren(...[['tema','Tema'],['relogio','Relógio'],['fotos','Fotos'],...(P.mesa?[['mesa','Mesa']]:[])].map(([k,n])=>h('button',{type:'button','aria-pressed':String(k===v),onclick:()=>{if(k==='mesa'){D.close();P.mesa()}else mostra(k)}},n)))};
   const rl=h('div',{class:'imp'}),cx=h('div',{class:'imp'}),st=h('p',{class:'note',role:'status',hidden:true}),tn=h('input',{id:'ftema',list:'ftemas',autocomplete:'off',placeholder:'Férias, família, Babel…',maxlength:'40'}),fi=h('input',{type:'file',id:'ffile',accept:'image/jpeg,image/png,image/webp',multiple:true,hidden:true,onchange:async()=>{const L=[...fi.files];fi.value='';if(L.length)await junta(L,tn.value.trim())}});
   D=h('dialog',{class:'larga','aria-label':'Gaveta'});
   D.diz=t=>{st.textContent=t;st.hidden=!t};

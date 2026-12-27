@@ -176,7 +176,7 @@ dialog h2{font-size:24px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="vistas.css">
-<script>try{const t=JSON.parse(localStorage.getItem("tema")||"{}"),d=document.documentElement.dataset;d.cor=t.cor||"ria";d.modo=t.modo||"auto"}catch{}</script>
+<script>try{const t=JSON.parse(localStorage.getItem("tema")||"{}"),d=document.documentElement.dataset;d.cor=t.cor||"ria";d.modo=t.modo||"auto";if(t.nat)d.natal="1"}catch{}</script>
 </head>
 <body>
 <div id="app">
@@ -680,6 +680,8 @@ if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.cl
 <script src="fotos.js"></script>
 <script src="links.js"></script>
 <script src="squishy.js"></script>
+<script src="mesa.js"></script>
+<script src="natal.js"></script>
 <script src="tema.js"></script>
 <script src="casa.js"></script>
 </body>
