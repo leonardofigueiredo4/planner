@@ -308,6 +308,6 @@ let asked=false;function ensure(){if(asked)return;asked=true;P.ready.db.then(d=>
   d.doc('prefs/gata').onSnapshot(s=>{const n=s.exists&&String(s.data().n||'').slice(0,16);if(n&&n!==gata){gata=n;mem.set('gata',n);placa()}},()=>{});
   d.doc('prefs/foco').onSnapshot(s=>{if(s.exists)spot=String(s.data().spotify||'');P.redraw()},()=>{});
   d.collection('foco').onSnapshot(s=>{foco=s.docs.flatMap(x=>Object.values(x.data().items||{})).filter(x=>x&&x.s&&x.m>0).map(x=>({s:+x.s,m:+x.m,c:String(x.c||'')}));P.redraw()},()=>{})})}
-P.study={cads:()=>N.cads.map(c=>c.n),OP:()=>OP,raio,show:()=>show(),babel,calc,need,set:x=>{N=x;nOk=true},S:()=>S,setS:x=>{Object.assign(S,x)},slot,get N(){return N}};
+P.study={som:()=>Object.keys(on).length>0,cads:()=>N.cads.map(c=>c.n),OP:()=>OP,raio,show:()=>show(),babel,calc,need,set:x=>{N=x;nOk=true},S:()=>S,setS:x=>{Object.assign(S,x)},slot,get N(){return N}};
 if(S.run)ensure();show();P.redraw();
 }

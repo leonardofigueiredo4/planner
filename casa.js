@@ -25,5 +25,15 @@ if(mem.get('termos')!==V)termos(true);
 box.replaceChildren(est,h('div',{class:'tools'},h('button',{type:'button',onclick:guarda},'Guardar cópia'),h('button',{type:'button',onclick:()=>fi.click()},'Repor cópia'),h('button',{type:'button',onclick:()=>termos()},'Termos'),fi),dica);pinta();
 LOCAL.abre.then(()=>navigator.storage?.persist?.().catch(()=>{}),()=>{const m=$('msg');m.hidden=false;$('mtx').textContent='Este browser não deixa guardar dados (pode ser uma janela privada). O que escreveres aqui perde-se.'});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();const b=$('install');b.hidden=false;b.onclick=async()=>{b.hidden=true;e.prompt()}});
-if('serviceWorker'in navigator&&/^http/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&/^http/.test(location.protocol)){
+  /* versão nova: procura ao abrir e ao voltar à app, e só troca quando não há nada a meio */
+  const sw=navigator.serviceWorker,tinha=!!sw.controller;let nova=false,mexeu=0,veio=Date.now(),viu=Date.now();
+  const meio=()=>!!(document.querySelector('dialog[open],.ctl.mesa')||document.fullscreenElement||P.study?.S().run||P.study?.som?.()||[...document.querySelectorAll('input,textarea')].some(e=>/^(text|search|number|date|time|url|email|textarea)$/.test(e.type)&&e.value!==e.defaultValue&&e.getClientRects().length));
+  const troca=()=>{const n=Date.now();if(nova&&!meio()&&(document.hidden?n-mexeu>4e3:mexeu<veio&&n-veio<15e3||n-Math.max(mexeu,veio)>6e4)){nova=false;location.reload()}};
+  for(const t of['pointerdown','keydown','input','wheel','touchmove'])addEventListener(t,()=>mexeu=Date.now(),{capture:true,passive:true});
+  sw.addEventListener('controllerchange',()=>{if(tinha){nova=true;troca()}});setInterval(troca,2e3);
+  const procura=()=>sw.getRegistration().then(r=>r?.update()).catch(()=>{});
+  sw.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)return;veio=Date.now();troca();if(veio-viu>6e4){viu=veio;procura()}});setInterval(()=>{if(!document.hidden)procura()},18e5);
+}
 }
