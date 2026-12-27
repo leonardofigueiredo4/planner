@@ -119,7 +119,7 @@ function openMv(x,pre={}){
 }
 
 /* ---- juntar de um ficheiro ---- */
-const lib=(src,ok)=>ok()?Promise.resolve():new Promise((r,j)=>{const s=h('script',{src});s.onload=()=>r();s.onerror=()=>j({user:'Não consegui carregar o leitor deste tipo de ficheiro. Verifica a internet.'});document.head.append(s)});
+const lib=(src,ok)=>ok()?Promise.resolve():new Promise((r,j)=>{const s=h('script',{src,crossorigin:'anonymous',integrity:'sha512-r22gChDnGvBylk90+2e/ycr3RVrDi8DIOkIGNhJlKfuyQM4tIRAI062MaV8sfjQKYVGjOBaZBOA87z+IhZE9DA=='});s.onload=()=>r();s.onerror=()=>j({user:'Não consegui carregar o leitor deste tipo de ficheiro. Verifica a internet.'});document.head.append(s)});
 const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
 function csv(buf){
   let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{t=new TextDecoder('windows-1252').decode(buf)}t=t.replace(/^\ufeff/,'');

@@ -5,13 +5,13 @@ const req=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no
 let base=null;const erro=e=>({code:e?.name==='QuotaExceededError'?'quota_exceeded':'guardar',message:String(e?.message||e)});
 const abre=(async()=>{const r=indexedDB.open('planner',1);r.onupgradeneeded=()=>{r.result.createObjectStore('d');r.result.createObjectStore('b')};base=await req(r);
   const le=async(s,f)=>{const o=base.transaction(s).objectStore(s),[k,v]=await Promise.all([req(o.getAllKeys()),req(o.getAll())]);k.forEach((x,i)=>f(x,v[i]))};
-  await le('d',(k,v)=>D[k]=v);await le('b',(k,v)=>{BL[k]=v;URLS[k]=URL.createObjectURL(v)})})();
+  await le('d',(k,v)=>{if(!k.startsWith('sinc/'))D[k]=v});await le('b',(k,v)=>{BL[k]=v;URLS[k]=URL.createObjectURL(v)})})();
 const grava=async(s,k,v)=>{const t=base.transaction(s,'readwrite'),o=t.objectStore(s);v===undefined?o.delete(k):o.put(v,k);try{await new Promise((ok,no)=>{t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})}catch(e){throw erro(e)}};
 /* outra janela do planner aberta ao mesmo tempo fica a par */
-const canal='BroadcastChannel'in window?new BroadcastChannel('planner'):null;if(canal)canal.onmessage=e=>{const{k,v,b}=e.data;if(b){BL[k]=b;URLS[k]??=URL.createObjectURL(b);return}v===undefined?delete D[k]:D[k]=v;avisa(k)};
+const INT={mudou(){},apagou(){}},canal='BroadcastChannel'in window?new BroadcastChannel('planner'):null;if(canal)canal.onmessage=e=>{const{k,v,b}=e.data;if(b){BL[k]=b;URLS[k]??=URL.createObjectURL(b);INT.mudou();return}v===undefined?delete D[k]:D[k]=v;avisa(k);INT.mudou()};
 const FIXO={'prefs/folha':{id:'local'}},tem=p=>p in FIXO||p in D,snap=p=>({id:p.split('/')[1],exists:tem(p),metadata:{fromCache:false},data:()=>cp(FIXO[p]||D[p])}),todos=c=>({docs:Object.keys(D).filter(k=>k.startsWith(c+'/')).map(snap),metadata:{fromCache:false}});
 const avisa=p=>{const c=p.split('/')[0];for(const f of OUV[p]||[])f(snap(p));for(const f of OUV[c]||[])f(todos(c));if(c==='cal')muda('Google Calendar');if(c==='folha')muda('Google Sheets')};
-const poe=async(p,v)=>{await grava('d',p,v);v===undefined?delete D[p]:D[p]=v;canal?.postMessage({k:p,v});avisa(p)};
+const poe=async(p,v)=>{await grava('d',p,v);v===undefined?delete D[p]:D[p]=v;canal?.postMessage({k:p,v});avisa(p);if(!p.startsWith('gcache/'))INT.mudou()};
 const ouve=(k,f,s)=>{(OUV[k]??=new Set()).add(f);queueMicrotask(()=>OUV[k].has(f)&&f(s()));return()=>OUV[k].delete(f)},novo=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 /* escritas uma de cada vez, para nenhuma apagar a outra */
 let fila=Promise.resolve();const vez=f=>{const r=fila.then(f);fila=r.catch(()=>{});return r};
@@ -57,21 +57,23 @@ const l1=r=>[r.nome,'Fixo',r.conta||'Banco',r.v,12,r.dia||'','',r.v,'Sim',r.nome
 const zona=r=>{const m=r.match(/^(\w+)!([A-Z])(\d+)(?::([A-Z])(\d+)?)?$/);return{t:m[1],a:m[2].charCodeAt(0)-65,i:+m[3]-1,b:(m[4]||m[2]).charCodeAt(0)-65,j:m[5]?+m[5]-1:m[4]?1e9:+m[3]-1}};
 const FOL={get_values:i=>{const z=zona(i.range),v=linhas(z.t).slice(z.i,z.j+1).map(r=>r.slice(z.a,z.b+1));while(v.length&&!v.at(-1).some(c=>c!==''&&c!=null))v.pop();return{values:cp(v)}},
   update_values:async i=>{const z=zona(i.range),L=cp(linhas('Movimentos'));i.values.forEach((r,a)=>{while(L.length<=z.i+a)L.push([]);const X=L[z.i+a];while(X.length<12)X.push('');r.forEach((c,b)=>{if(c!==null)X[z.a+b]=c});X[8]='x'});await poe('folha/mov',{v:L});return{}},
-  batch_clear_values:async i=>{const L=cp(linhas('Movimentos'));for(const r of i.ranges){const z=zona(r);for(let y=z.i;y<=Math.min(z.j,L.length-1);y++)for(let x=z.a;x<=z.b;x++)L[y][x]=''}for(const x of L.slice(1))if(!x.some((c,k)=>k!==8&&c!==''&&c!=null))x.fill('');await poe('folha/mov',{v:L});return{}}};
+  batch_clear_values:async i=>{const L=cp(linhas('Movimentos'));for(const r of i.ranges){const z=zona(r);for(let y=z.i;y<=Math.min(z.j,L.length-1);y++)for(let x=z.a;x<=z.b;x++)L[y][x]=''}for(const x of L.slice(1))if(!x.some((c,k)=>k!==8&&k!==12&&c!==''&&c!=null))x.fill('');await poe('folha/mov',{v:L});return{}}};
 
 const VER=new Set(),res=payload=>({content:[],payload,cache:{storedAt:Date.now()}}),faz=(s,t,i)=>(s==='Google Sheets'?FOL:CAL)[t](i);
 let ped={};const muda=s=>{if(ped[s])return;ped[s]=1;queueMicrotask(()=>{ped[s]=0;for(const w of[...VER])if(w.s===s)w.f()})};
 const mcp={callTool:async(s,t,i)=>res(/^(get|list)/.test(t)?await faz(s,t,i):window.GOOG?.meu(i.calendarId)?await GOOG.escreve(t,i):await vez(()=>faz(s,t,i))),watchTool(s,t,i,f){let n=0;const w={s,f:async()=>{const k=++n;try{const v=await faz(s,t,i);if(k===n&&VER.has(w))f({type:'data',result:res(v)})}catch(e){if(k===n&&VER.has(w))f({type:'error',error:e})}}};VER.add(w);queueMicrotask(()=>VER.has(w)&&w.f());return()=>VER.delete(w)},invalidate:async s=>{if(s==='Google Calendar')window.GOOG?.esquece();muda(s)}};
-const assets={upload:async b=>{const id=novo();await grava('b',id,b);BL[id]=b;URLS[id]=URL.createObjectURL(b);canal?.postMessage({k:id,b});return{id}},delete:async id=>{await grava('b',id,undefined);URL.revokeObjectURL(URLS[id]);delete BL[id];delete URLS[id]}};
+const tiraBlob=async id=>{await grava('b',id,undefined);URL.revokeObjectURL(URLS[id]);delete BL[id];delete URLS[id]};
+const assets={upload:async b=>{const id=novo();await grava('b',id,b);BL[id]=b;URLS[id]=URL.createObjectURL(b);canal?.postMessage({k:id,b});INT.mudou();return{id}},delete:async id=>{await tiraBlob(id);INT.apagou(id)}};
 window.claude={use:async n=>{await abre;return{mcp,db,assets}[n]||null}};
 
 /* ---- mensalidades e cópia de segurança ---- */
 const b64=b=>new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=j;f.readAsDataURL(b)}),PREF=['tema','conta','cal','vol','ses','sembarra'];
-window.LOCAL={abre,muda:()=>muda('Google Calendar'),cache:(k,v)=>v===undefined?cp(D['gcache/'+k.replace(/\//g,'_')]):vez(async()=>{const p='gcache/'+k.replace(/\//g,'_');await grava('d',p,v);D[p]=v}).catch(()=>{}),limpaCache:()=>vez(async()=>{for(const k of Object.keys(D))if(k.startsWith('gcache/')){await grava('d',k,undefined);delete D[k]}}),url:id=>URLS[id]||'',vazio:()=>!Object.keys(D).length,rec,poeRec:v=>vez(()=>poe('folha/rec',v)),
+Object.assign(INT,{D,BL,poe,vez,grava,novo,le:async k=>(await abre,req(base.transaction('d').objectStore('d').get(k))),poeBlob:async(id,b)=>{if(!b)return tiraBlob(id);await grava('b',id,b);BL[id]=b;URLS[id]=URL.createObjectURL(b);canal?.postMessage({k:id,b})}});
+window.LOCAL={_:INT,abre,muda:()=>muda('Google Calendar'),cache:(k,v)=>v===undefined?cp(D['gcache/'+k.replace(/\//g,'_')]):vez(async()=>{const p='gcache/'+k.replace(/\//g,'_');await grava('d',p,v);D[p]=v}).catch(()=>{}),limpaCache:()=>vez(async()=>{for(const k of Object.keys(D))if(k.startsWith('gcache/')){await grava('d',k,undefined);delete D[k]}}),url:id=>URLS[id]||'',vazio:()=>!Object.keys(D).length,rec,poeRec:v=>vez(()=>poe('folha/rec',v)),
   async copia(){await abre;const f={};for(const k in BL)f[k]=await b64(BL[k]);return JSON.stringify({planner:1,feita:new Date().toISOString(),d:Object.fromEntries(Object.entries(D).filter(x=>!x[0].startsWith('gcache/'))),f,p:Object.fromEntries(PREF.map(k=>[k,localStorage.getItem(k)]).filter(x=>x[1]!=null))})},
   le(t){let j;try{j=JSON.parse(t)}catch{}if(j?.planner!==1||typeof j.d!=='object'||!j.d)throw{user:'Este ficheiro não é uma cópia do planner.'};return j},
   async repoe(j){await abre;const f=[];for(const k in j.f||{}){const m=/^\w+$/.test(k)&&/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(j.f[k]);if(m)f.push([k,new Blob([Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0))],{type:m[1]})])}
     const sp=j.d['prefs/foco'];if(sp?.spotify&&!/^https:\/\/open\.spotify\.com\//.test(sp.spotify))sp.spotify='';
     /* tudo numa só operação: ou entra a cópia toda, ou fica como estava */
-    const t=base.transaction(['d','b'],'readwrite'),a=t.objectStore('d'),b=t.objectStore('b');a.clear();b.clear();for(const k in j.d)if(/^[a-z]+\/[^/]+$/.test(k))a.put(j.d[k],k);for(const[k,x]of f)b.put(x,k);await new Promise((ok,no)=>{t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)});for(const k of PREF)if(typeof j.p?.[k]==='string')localStorage.setItem(k,j.p[k])}};
+    const sm=await INT.le('sinc/meta'),t=base.transaction(['d','b'],'readwrite'),a=t.objectStore('d'),b=t.objectStore('b');a.clear();if(sm)a.put(sm,'sinc/meta');b.clear();for(const k in j.d)if(/^[a-z]+\/[^/]+$/.test(k)&&!k.startsWith('sinc/'))a.put(j.d[k],k);for(const[k,x]of f)b.put(x,k);await new Promise((ok,no)=>{t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)});for(const k of PREF)if(typeof j.p?.[k]==='string')localStorage.setItem(k,j.p[k])}};
 }

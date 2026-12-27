@@ -257,6 +257,7 @@ dialog h2{font-size:24px}
 <script src="config.js"></script>
 <script src="local.js"></script>
 <script src="google.js"></script>
+<script src="sinc.js"></script>
 <script>
 {
 const S='Google Calendar',$=i=>document.getElementById(i),MIN=6e4,HR=36e5;
@@ -609,7 +610,7 @@ $('fs').onclick=()=>cheio(true);$('sair').onclick=()=>{if(document.body.classLis
 /* carregar fora de uma janela fecha-a; se houver coisas por guardar, avisa e só fecha à segunda */
 {const abre=HTMLDialogElement.prototype.showModal,est=D=>JSON.stringify([!!D.querySelector('.rows'),...(D.querySelector('form')?[...D.querySelectorAll('input:not([type=file]),textarea,select')].map(e=>e.type==='checkbox'?e.checked:e.value):[])]),fora=(D,e)=>{const r=D.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};let alvo=null;
 HTMLDialogElement.prototype.showModal=function(){abre.call(this);this.querySelector('.porg')?.remove();delete this.ini;setTimeout(()=>{this.ini=est(this)})};
-addEventListener('pointerdown',e=>{alvo=e.target instanceof HTMLDialogElement&&e.button===0&&fora(e.target,e)?e.target:null},true);
+addEventListener('pointerdown',e=>{alvo=e.target instanceof HTMLDialogElement&&!e.target.dataset.fica&&e.button===0&&fora(e.target,e)?e.target:null},true);
 addEventListener('click',e=>{const D=alvo;alvo=null;if(!D?.open||e.target!==D||!fora(D,e))return;const s=est(D),av=D.querySelector('.porg');if(D.ini===undefined||s===D.ini||av?.dataset.s===s)return D.close();av?.remove();D.append(h('p',{class:'note porg',role:'alert','data-s':s},'Tens coisas por guardar. Carrega fora outra vez para sair sem guardar.'));D.lastChild.scrollIntoView({block:'nearest'})},true)}
 $('open').onclick=()=>rail(true);$('veil').onclick=()=>rail(false);
 addEventListener('keydown',e=>{if(e.key==='Escape'){rail(false);if(!document.querySelector('dialog[open]'))cheio(false)}if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
