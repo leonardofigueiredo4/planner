@@ -215,7 +215,7 @@ function monthView(B){
     chart,tools(),h('div',{class:'cols'},h('section',{},h('h2',{},'Para onde foi'),C.length?cat:h('p',{class:'note'},'Sem gastos neste mês.')),h('section',{},h('div',{class:'lh'},h('h2',{},'Movimentos'),rb),q,list))));
   if(filter.cat&&!C.some(c=>c[0]===filter.cat))filter.cat='';if(C.length)drawCats();drawList();
 }
-const tools=()=>h('div',{class:'tools'},h('button',{type:'button',class:'go',onclick:()=>openMv(null)},'Novo gasto'),h('button',{type:'button',onclick:()=>openImport()},'Juntar ficheiro'),'');
+const tools=()=>h('div',{class:'tools'},h('button',{type:'button',class:'go',onclick:()=>openMv(null)},'Novo gasto'),h('button',{type:'button',onclick:()=>openImport()},'Juntar ficheiro'),P.poupa&&h('button',{type:'button',onclick:()=>P.poupa()},'Onde poupar'),'');
 
 function totals(B){
   const all=real(),out=all.filter(x=>x.tipo===SAI),S=sum(all,SAI),E=sum(all,ENT),M=[...new Set(all.map(x=>x.m))].sort(),N=M.slice(-12).map(m=>{const L=all.filter(x=>x.m===m);return{m,s:sum(L,SAI),e:sum(L,ENT)}}),mx=Math.max(1,...N.flatMap(x=>[x.s,x.e])),C=by(out,x=>x.cat),lab=m=>MS[+m.slice(5)-1]+(m.slice(0,4)!==String(new Date().getFullYear())?' '+m.slice(2,4):'');

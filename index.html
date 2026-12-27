@@ -185,11 +185,15 @@ dialog h2{font-size:24px}
       <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop id="g1" offset="0"/><stop id="g2" offset="1"/></linearGradient></defs>
       <rect width="316" height="150" fill="url(#g)"/>
       <circle id="sol" r="17"/>
+      <g id="nsky"><path transform="translate(52 34) scale(1.5)" d="M-20 9 a8.5 8.5 0 0 1 1 -17 a12 12 0 0 1 22 -3 a9.5 9.5 0 0 1 14 9 a6 6 0 0 1 2 11Z"/><path transform="translate(150 24) scale(1.9)" d="M-20 9 a8.5 8.5 0 0 1 1 -17 a12 12 0 0 1 22 -3 a9.5 9.5 0 0 1 14 9 a6 6 0 0 1 2 11Z"/><path transform="translate(262 36) scale(1.6)" d="M-20 9 a8.5 8.5 0 0 1 1 -17 a12 12 0 0 1 22 -3 a9.5 9.5 0 0 1 14 9 a6 6 0 0 1 2 11Z"/></g>
+      <g class="vj" data-j="ria">
       <path d="M0 116 C40 107 84 112 130 110 C190 106 240 112 316 105 V150 H0Z" id="dune"/>
       <path d="M252 108 L255 58 H265 L268 108Z" fill="#fff"/><path d="M260 58 H265 L268 108 H260Z" fill="#cfdcdf"/>
       <path d="M254.3 70 H265.7 L266.6 84 H253.4Z" fill="#e0532f"/><rect x="255" y="48" width="10" height="10" id="lamp"/><path d="M253 48 A7 7 0 0 1 267 48Z" fill="#e0532f"/>
-      <path d="M0 126 C60 119 120 130 180 124 C230 119 270 127 316 121 V150 H0Z" id="sea"/>
-      <path d="M0 139 C70 133 130 143 200 137 C250 133 290 140 316 136 V151 H0Z" style="fill:var(--rail)"/>
+      <path class="onda o3" d="M0 124 q39.5 -7 79 0 t79 0 t79 0 t79 0 t79 0 t79 0 V151 H0Z" id="sea"/>
+      </g>
+      <g id="vsky" transform="translate(-357.3 -124.4) scale(.859)"></g>
+      <path class="onda o2" d="M0 135.5 q79 -8 158 0 t158 0 t158 0 t158 0 V151 H0Z"/><path class="onda o1" d="M-158 139 q39.5 -6.5 79 0 t79 0 t79 0 t79 0 t79 0 t79 0 V151 H-158Z"/>
     </svg>
     <div class="in">
       <div>
@@ -205,7 +209,7 @@ dialog h2{font-size:24px}
     </div>
   </aside>
   <main>
-    <nav id="tabs" aria-label="Separadores"><button data-t="agenda">Agenda</button><button data-t="gastos">Gastos</button><button data-t="mensalidades">Mensalidades</button><button data-t="compras">Compras</button><button data-t="estudo">Estudo</button><button data-t="sessao">Sessão<span id="tck"></span></button></nav>
+    <nav id="tabs" aria-label="Separadores"><button data-t="agenda">Agenda</button><button data-t="horario">Horário</button><button data-t="gastos">Gastos</button><button data-t="mensalidades">Mensalidades</button><button data-t="compras">Compras</button><button data-t="estudo">Estudo</button><button data-t="sessao">Sessão<span id="tck"></span></button></nav>
     <header id="bar">
       <button id="open" aria-expanded="false" aria-controls="rail">Tarefas</button>
       <h1 id="ttl"></h1>
@@ -381,8 +385,8 @@ const HINT={gastos:'Café 1,20 ontem',mensalidades:'Spotify 4,99 hoje',compras:'
 function chrome(){
   const s=SEG[st.tab],on=st.tab==='gastos'?st.gv:st.view;document.body.dataset.tab=st.tab;
   for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-current',b.dataset.t===st.tab?'page':'false');
-  $('board').hidden=st.tab!=='agenda';$('vw').hidden=st.tab==='agenda';$('quick').hidden=st.tab==='sessao';
-  $('nav').hidden=st.tab==='estudo'||st.tab==='compras'||st.tab==='sessao'||(st.tab==='gastos'&&st.gv==='t');$('seg').hidden=!s;
+  $('board').hidden=st.tab!=='agenda';$('vw').hidden=st.tab==='agenda';$('quick').hidden=st.tab==='sessao'||st.tab==='horario';
+  $('nav').hidden=st.tab==='estudo'||st.tab==='horario'||st.tab==='compras'||st.tab==='sessao'||(st.tab==='gastos'&&st.gv==='t');$('seg').hidden=!s;
   $('q').placeholder=HINT[st.tab]||'Estudar Cálculo amanhã das 15h às 17h';
   $('hoje').textContent=st.tab==='agenda'?'Hoje':'Este mês';
   deita();
@@ -463,13 +467,18 @@ function listView(a,now){
 }
 
 /* ---- barra lateral ---- */
+/* o desenho do topo mostra a mesma paisagem e o mesmo céu da janela da sessão de estudo */
+P.ceu=()=>{
+  const n=new Date(),[r,s]=sun(mid()),f=(n-r)/(s-r),W=P.tempo?.(),c0=document.documentElement.dataset.ceu||'auto',ceu=c0==='tempo'?'auto':c0,low=ceu==='auto'?Math.min(Math.abs(n-r),Math.abs(n-s))<50*MIN:ceu==='por',day=ceu==='auto'?f>0&&f<1:ceu!=='noite',luz=day||low,cinza=W&&(W.chuva||W.nev||W.trov||W.nuv>80);
+  let C=low?['#5f8fa3','#ffb27a','#ff7a1a','#7d6a55','#2c6470']:day?['#6fb9d6','#dff1f3','#ffb02e','#d9bd8b','#2f7f8d']:['#071d26','#1d4654','#e8f1ee','#1a3a42','#12404b'];
+  if(cinza)C=luz?['#46606e','#8fa6ad','#a9b7b8','#a3977c','#2f5a66']:['#071720','#1b3a48','#5c7078','#16323a','#0f2f39'];
+  $('g1').setAttribute('stop-color',C[0]);$('g2').setAttribute('stop-color',C[1]);$('sol').setAttribute('fill',C[2]);$('dune').setAttribute('fill',C[3]);$('sea').setAttribute('fill',C[4]);$('lamp').setAttribute('fill',day&&!low?'#35525a':'#ffd65e');
+  const F=!luz?.3:ceu==='por'?.94:ceu==='dia'&&!(f>0&&f<1)?.5:Math.max(0,Math.min(1,f));$('sol').setAttribute('cx',34+F*190);$('sol').setAttribute('cy',luz?108-Math.sin(Math.PI*F)*76:42);
+  $('nsky').style.cssText='opacity:'+(W?Math.min(.92,W.nuv/105):0)+';fill:'+(cinza?luz?'#8b999e':'#34474f':day&&!low?'#fff':low?'#ffd9b8':'#5d7480');$('sky').dataset.f=!luz?'noite':low?'por':cinza?'cinza':'dia'};
 function drawRail(){
   const n=new Date(),t=mid(),[r,s]=sun(t);
   $('tn').textContent=n.getDate();$('tw').textContent=DL[n.getDay()][0].toUpperCase()+DL[n.getDay()].slice(1);$('tl').textContent=ML[n.getMonth()]+' de '+n.getFullYear();$('ts').textContent='Sol das '+hm(r)+' às '+hm(s);
-  const f=(n-r)/(s-r),day=f>0&&f<1,low=Math.min(Math.abs(n-r),Math.abs(n-s))<50*MIN;
-  const C=low?['#5f8fa3','#ffb27a','#ff7a1a','#7d6a55','#2c6470']:day?['#6fb9d6','#dff1f3','#ffb02e','#d9bd8b','#2f7f8d']:['#071d26','#1d4654','#e8f1ee','#1a3a42','#12404b'];
-  $('g1').setAttribute('stop-color',C[0]);$('g2').setAttribute('stop-color',C[1]);$('sol').setAttribute('fill',C[2]);$('dune').setAttribute('fill',C[3]);$('sea').setAttribute('fill',C[4]);$('lamp').setAttribute('fill',day&&!low?'#35525a':'#ffd65e');
-  const F=day||low?Math.max(0,Math.min(1,f)):.3;$('sol').setAttribute('cx',34+F*190);$('sol').setAttribute('cy',day||low?108-Math.sin(Math.PI*F)*76:42);
+  P.ceu();
   const up=evs(+n,+add(t,8)).find(v=>!v.all&&v.s>+n),on=evs(+n,+n+1).find(v=>!v.all&&v.s<=+n&&v.e>+n);
   $('next').replaceChildren(...(on?['Agora: ',h('b',{},on.title),' até às '+hm(on.e)+'. ']:[]),...(up?['A seguir: ',h('b',{},up.title),', '+rel(new Date(up.s))+' às '+hm(up.s)+'.']:store.size&&!on?['Nada marcado nos próximos dias.']:[]));
   drawMini();drawExams();drawTasks();drawCals();
@@ -492,7 +501,7 @@ function drawTasks(){
     h('input',{type:'checkbox',id:'t-'+t.id,checked:!!t.done,'aria-label':'Feito: '+t.text,onchange:e=>tick(t,e.target.checked)}),
     h('button',{type:'button',onclick:()=>openTd(t)},t.text,!t.done&&(t.when||t.due)&&h('small',{class:(t.when||at(pd(t.due),'23:59'))<Date.now()?'late':''},t.when?'Marcado para '+rel(new Date(t.when))+' às '+hm(t.when):rel(pd(t.due))+(t.rep?', '+REP[t.rep]:''))));
   const G=[['Para hoje',open.filter(t=>t.due&&t.due<=now)],['A seguir',open.filter(t=>t.due>now)],['Sem data',open.filter(t=>!t.due)]].filter(g=>g[1].length);
-  $('tkl').replaceChildren(...(G.length?G.flatMap(([n,L])=>[h('h3',{},n),h('ul',{},L.map(li))]):[h('p',{class:'hint'},'Nada por fazer. Escreve na barra de cima: com hora vai para o calendário, sem hora fica aqui.')]),
+  $('tkl').replaceChildren(...(G.length?G.flatMap(([n,L])=>[h('h3',{},n),h('ul',{},L.map(li))]):[h('p',{class:'hint'},'Nada para fazer.')]),
     ...(G.length&&!phone.matches?[h('p',{class:'hint',style:{'margin-top':'10px'}},'Arrasta uma tarefa para a semana para lhe dar uma hora.')]:[]),
     ...(done.length?[h('details',{},h('summary',{},'Feitas ('+done.length+')'),h('ul',{},done.slice(0,30).map(li)),h('button',{type:'button',class:'link',onclick:()=>done.forEach(t=>db.doc('tasks/'+t.id).delete().catch(dbErr))},'Limpar as feitas'))]:[]));
 }
@@ -597,6 +606,11 @@ const lateral=o=>{document.body.classList.toggle('sembarra',o);mem.set('sembarra
 lateral(mem.get('sembarra')==='1');for(const b of document.querySelectorAll('.lat'))b.onclick=()=>document.body.classList.contains('cheio')?document.body.classList.toggle('combarra'):lateral(!document.body.classList.contains('sembarra'));
 const cheio=async o=>{document.body.classList.toggle('cheio',o);document.body.classList.remove('combarra');try{if(o)await document.documentElement.requestFullscreen?.();else if(document.fullscreenElement)await document.exitFullscreen()}catch{}};
 $('fs').onclick=()=>cheio(true);$('sair').onclick=()=>{if(document.body.classList.contains('movel')){try{screen.orientation?.unlock?.()}catch{}cheio(false);tab('agenda')}else cheio(false)};document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('cheio')});
+/* carregar fora de uma janela fecha-a; se houver coisas por guardar, avisa e só fecha à segunda */
+{const abre=HTMLDialogElement.prototype.showModal,est=D=>JSON.stringify([!!D.querySelector('.rows'),...(D.querySelector('form')?[...D.querySelectorAll('input:not([type=file]),textarea,select')].map(e=>e.type==='checkbox'?e.checked:e.value):[])]),fora=(D,e)=>{const r=D.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};let alvo=null;
+HTMLDialogElement.prototype.showModal=function(){abre.call(this);this.querySelector('.porg')?.remove();delete this.ini;setTimeout(()=>{this.ini=est(this)})};
+addEventListener('pointerdown',e=>{alvo=e.target instanceof HTMLDialogElement&&e.button===0&&fora(e.target,e)?e.target:null},true);
+addEventListener('click',e=>{const D=alvo;alvo=null;if(!D?.open||e.target!==D||!fora(D,e))return;const s=est(D),av=D.querySelector('.porg');if(D.ini===undefined||s===D.ini||av?.dataset.s===s)return D.close();av?.remove();D.append(h('p',{class:'note porg',role:'alert','data-s':s},'Tens coisas por guardar. Carrega fora outra vez para sair sem guardar.'));D.lastChild.scrollIntoView({block:'nearest'})},true)}
 $('open').onclick=()=>rail(true);$('veil').onclick=()=>rail(false);
 addEventListener('keydown',e=>{if(e.key==='Escape'){rail(false);if(!document.querySelector('dialog[open]'))cheio(false)}if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   const f={ArrowLeft:()=>step(-1),ArrowRight:()=>step(1),h:()=>$('hoje').click(),n:()=>$('q').focus(),d:()=>go(pd(st.cur),'dia'),s:()=>go(pd(st.cur),'semana'),m:()=>go(pd(st.cur),'mes')}[e.key];if(f){e.preventDefault();f()}});
@@ -652,6 +666,7 @@ if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.cl
 <script src="dinheiro.js"></script>
 <script src="estudo.js"></script>
 <script src="compras.js"></script>
+<script src="horario.js"></script>
 <script src="fotos.js"></script>
 <script src="tema.js"></script>
 <script src="casa.js"></script>
