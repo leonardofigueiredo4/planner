@@ -13,6 +13,7 @@ const cena=()=>document.querySelector('.cozy .scene'),peca=(s,k)=>s.querySelecto
 const guarda=()=>{mem.set('mesa',JSON.stringify(C));ult=Date.now();const d=P.db();(d?d.doc('prefs/mesa').set(JSON.parse(JSON.stringify(C))):Promise.reject()).catch(()=>toast('A mesa ficou guardada só neste aparelho.'))};
 const alto=k=>O[k].y+de(k).y<370;
 function aplica(){const s=cena();if(!s)return;for(const k of ha()){const v=de(k);for(const e of s.querySelectorAll('[data-o='+k+']')){e.style.transform=v.x||v.y?'translate('+v.x+'px,'+v.y+'px)':'';e.style.display=v.f||(e.classList.contains('sm')&&alto(k))?'none':''}}
+  if(P.fora?.())return;/* escondida: a ordem acerta-se quando ela voltar */
   /* quem está mais à frente desenha-se por cima */
   const L=[s.querySelector('#placa'),...ha().sort((a,b)=>(O[a].y+de(a).y)-(O[b].y+de(b).y)).map(k=>peca(s,k))].filter(Boolean),agora=[...s.children].filter(e=>L.includes(e));if(L.some((e,i)=>e!==agora[i]))s.append(...L);pinta()}
 /* ---- sugestão: o candeeiro e a gata em lados opostos, o resto espalhado sem se tapar ---- */
@@ -27,6 +28,7 @@ function sugere(){const V=ha().filter(k=>!de(k).f),lim=V.includes('arvore')||V.i
     C={...C,o:{...C.o,...n}};aplica();guarda();return}}
 /* a parte da mesa que cabe no ecrã, de lado a lado */
 const vista=()=>{const s=cena(),r=s.getBoundingClientRect(),v=s.viewBox.baseVal,m=(deita()?r.height:r.width)/esc(s)/2,c=v.x+v.width/2;return[c-m,c+m]};
+P.vista=vista;P.naMesa=k=>O[k]&&!de(k).f&&{x:de(k).x,y:de(k).y};
 /* ---- arrastar ---- */
 const deita=()=>document.body.classList.contains('deitar'),esc=s=>{const r=s.getBoundingClientRect(),v=s.viewBox.baseVal,[w,a]=deita()?[r.height,r.width]:[r.width,r.height];return Math.max(w/v.width,a/v.height)};
 const assenta=k=>{const v=de(k),o=O[k],b=o.y+v.y;v.x=Math.round(num(v.x,14-o.a,1186-o.b));const m=(o.a+o.b)/2+v.x;
@@ -41,7 +43,7 @@ const setas=k=>e=>{const d={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-6],A
 function pinta(){if(!bar)return;const f=document.activeElement?.dataset?.m,bt=(n,on,fn,m,x={})=>h('button',{type:'button','aria-pressed':on===null?null:String(on),'data-m':m,onclick:fn,...x},n),g=mem.get('gata')||'Babel';
   bar.replaceChildren(h('div',{role:'group','aria-label':'Objetos na mesa'},ha().map(k=>bt(k==='babel'?g:O[k].n,!de(k).f,()=>{C.o[k]={...de(k),f:!de(k).f};aplica();guarda()},k,{onkeydown:setas(k)})),bt('Adereços',C.ad,()=>{C.ad=!C.ad;hora();pinta();guarda()},'ad')),
     h('div',{},bt('Sugestão',null,sugere,'sug'),bt('Repor',null,()=>{for(const k of ha())C.o[k]={x:0,y:0,f:de(k).f};aplica();guarda()},'rep'),bt('Feito',null,()=>arruma(false),'ok',{class:'go'})));if(f)bar.querySelector('[data-m='+f+']')?.focus()}
-function arruma(on){const c=document.querySelector('.cozy');ed=on&&!!c;mao=null;document.body.classList.toggle('arrumar',ed);c?.classList.toggle('arruma',ed);bar?.remove();bar=null;if(ed){bar=h('div',{class:'ctl mesa'});c.append(bar);aplica()}}
+function arruma(on){if(on)P.solta?.();const c=document.querySelector('.cozy');ed=on&&!!c;mao=null;document.body.classList.toggle('arrumar',ed);c?.classList.toggle('arruma',ed);bar?.remove();bar=null;if(ed){bar=h('div',{class:'ctl mesa'});c.append(bar);aplica()}}
 P.mesa=()=>arruma(true);
 addEventListener('keydown',e=>{if(ed&&e.key==='Escape'&&!document.querySelector('dialog[open]'))arruma(false)});
 /* ---- adereços: flor de manhã, chapéu de palha à tarde, cachecol ao fim do dia, barrete de dormir à noite ---- */
