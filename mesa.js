@@ -3,7 +3,7 @@
 {
 const {h,mem,toast,mid}=P,NS='http://www.w3.org/2000/svg';
 /* a,b: de onde a onde ocupa; y: onde assenta; t: topo; p: pequeno, também cabe no parapeito; d: quanto pode vir para a frente */
-const O={candeeiro:{n:'Candeeiro',a:250,b:380,y:410,t:222,d:14},caneca:{n:'Caneca',a:448,b:528,y:410,t:350,d:16,p:1},livros:{n:'Livros',a:542,b:682,y:411,t:354,d:14},babel:{n:'Babel',a:742,b:870,y:411,t:240,d:0},vela:{n:'Vela',a:984,b:1044,y:411,t:342,d:16,p:1},squishy:{n:'Squishy',a:350,b:444,y:427,t:362,d:0,p:1},arvore:{n:'Árvore',a:1070,b:1158,y:411,t:314,d:12},presente:{n:'Presente',a:878,b:942,y:411,t:348,d:14,p:1}};
+const O={candeeiro:{n:'Candeeiro',a:250,b:380,y:410,t:222,d:14},caneca:{n:'Caneca',a:448,b:528,y:410,t:350,d:16,p:1},livros:{n:'Livros',a:542,b:682,y:411,t:354,d:14},babel:{n:'Babel',a:742,b:870,y:411,t:240,d:0},vela:{n:'Vela',a:984,b:1044,y:411,t:342,d:16,p:1},squishy:{n:'Squishy',a:350,b:444,y:427,t:362,d:0,p:1},arvore:{n:'Árvore',a:1070,b:1158,y:411,t:314,d:12},presente:{n:'Presente',a:878,b:942,y:411,t:348,d:14,p:1},tacas:{n:'Taças',a:884,b:938,y:411,t:342,d:14,p:1},passas:{n:'Passas',a:1078,b:1150,y:411,t:358,d:14,p:1},mascara:{n:'Máscara',a:882,b:940,y:411,t:334,d:14,p:1},confetes:{n:'Confetes',a:1080,b:1154,y:411,t:366,d:14,p:1},rosas:{n:'Rosas',a:888,b:938,y:411,t:330,d:14,p:1},bombons:{n:'Bombons',a:1074,b:1154,y:411,t:362,d:14,p:1},ovos:{n:'Ovos',a:882,b:940,y:411,t:356,d:14,p:1},folar:{n:'Folar',a:1075,b:1153,y:411,t:364,d:14,p:1},lusiadas:{n:'Lusíadas',a:880,b:941,y:411,t:334,d:14,p:1},natas:{n:'Natas',a:1074,b:1154,y:411,t:374,d:14,p:1},manjerico:{n:'Manjerico',a:885,b:943,y:411,t:336,d:14,p:1},sardinhas:{n:'Sardinhas',a:1073,b:1155,y:411,t:370,d:14,p:1},abobora:{n:'Abóbora',a:879,b:943,y:411,t:348,d:14,p:1},doces:{n:'Doces',a:1078,b:1150,y:411,t:358,d:14,p:1}};
 /* o que vem ligado de início */
 const DE={ad:true,squishy:true};
 const PARA=338,MESA=411;let C={o:{},ad:DE.ad},ed=false,bar=null,mao=null,ult=0;
@@ -17,7 +17,7 @@ function aplica(){const s=cena();if(!s)return;for(const k of ha()){const v=de(k)
   const L=[s.querySelector('#placa'),...ha().sort((a,b)=>(O[a].y+de(a).y)-(O[b].y+de(b).y)).map(k=>peca(s,k))].filter(Boolean),agora=[...s.children].filter(e=>L.includes(e));if(L.some((e,i)=>e!==agora[i]))s.append(...L);pinta()}
 /* ---- sugestão: o candeeiro e a gata em lados opostos, o resto espalhado sem se tapar ---- */
 const rnd=(a,b)=>a+Math.random()*(b-a),baralha=L=>L.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
-function sugere(){const V=ha().filter(k=>!de(k).f),lim=V.includes('arvore')||V.includes('presente')?1176:1056,[v0,v1]=vista(),W=k=>O[k].b-O[k].a;
+function sugere(){const V=ha().filter(k=>!de(k).f),lim=V.some(k=>O[k].a>1060||O[k].a>876&&O[k].b<945)?1176:1056,[v0,v1]=vista(),W=k=>O[k].b-O[k].a;
   let esq=Math.random()<.5;for(let t=0;t<900;t++){if(t%300===0)esq=!esq;const n={},oc=[],mete=(k,a,y=0)=>{n[k]={x:Math.round(a-O[k].a),y,f:false};if(!y)oc.push([a,a+W(k)])};
     if(V.includes('candeeiro'))mete('candeeiro',esq?rnd(246,262):rnd(784,788));if(V.includes('babel'))mete('babel',esq?rnd(728,752):rnd(308,322));
     let par=false,ok=true;for(const k of baralha(V.filter(k=>k!=='candeeiro'&&k!=='babel'))){
