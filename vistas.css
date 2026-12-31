@@ -116,11 +116,19 @@ dialog #sst{padding:0;max-width:none}
 /* Babel */
 .susto .pose{transition-duration:.12s!important}.medo,.susto :is(.eo,.ec,.boca){display:none!important}.susto .medo{display:inline!important}.tail path{transition:stroke-width .5s}.susto .tail path{stroke-width:27;transition-duration:.12s}.susto .cat{animation:salto .42s ease-out}.susto .head{animation:treme .16s linear 9}@keyframes salto{35%{transform:translateY(-13px)}}@keyframes treme{25%{transform:translateX(-.9px)}75%{transform:translateX(.9px)}}@media(prefers-reduced-motion:reduce){.susto :is(.cat,.head){animation:none}}
 
-#babel{cursor:pointer;outline:none}.pose{opacity:0;transition:opacity .7s;pointer-events:none}#babel[data-p=sent] .pose[data-p=sent],#babel[data-p=deit] .pose[data-p=deit],#babel[data-p=dorme] .pose[data-p=dorme]{opacity:1;pointer-events:auto}
+#babel{cursor:pointer;outline:none}.pose{opacity:0;transition:opacity .7s;pointer-events:none}#babel[data-p=sent] .pose[data-p=sent],#babel[data-p=deit] .pose[data-p=deit],#babel[data-p=dorme] .pose[data-p=dorme],#babel[data-p=come] .pose[data-p=come]{opacity:1;pointer-events:auto}#babel[data-p=anda] .pose[data-p=anda]{opacity:1}
 .ec,.pose[data-p=dorme] .eo,.ron .eo{display:none}.pose[data-p=dorme] .ec,.ron .ec{display:inline}
 .ron .cat{animation:ronron .13s linear infinite}@keyframes ronron{0%,100%{transform:translate(-.7px,0)}50%{transform:translate(.7px,.5px) scaleY(1.004)}}.pose[data-p=dorme] .head{animation:none}
 .cor path{fill:#ff7d8c;opacity:0;transform-box:fill-box}.ron .cor path{animation:coracao 2.1s ease-out infinite}@keyframes coracao{0%{opacity:0;transform:translateY(26px) scale(.4)}30%{opacity:1}100%{opacity:0;transform:translateY(-34px) scale(1.1)}}
 .zz text{font:700 17px Gabarito,sans-serif;fill:#fff4e0;opacity:.8;animation:zz 3.6s ease-in-out infinite}.zz text+text{animation-delay:.6s;font-size:21px}.zz text+text+text{animation-delay:1.2s;font-size:26px}@keyframes zz{0%,100%{opacity:.1;transform:translateY(5px)}50%{opacity:.85;transform:none}}
+/* almoço */
+.so[data-o=babel]{transition:opacity .6s}.scene:has(#babel[data-p=anda]) .so[data-o=babel]{opacity:0}
+.pose[data-p=anda] :is(.cat,.head){animation:none}.pose[data-p=anda] .tail{transform-box:fill-box;transform-origin:100% 100%}
+.traz{display:none}#babel[data-f=volta] .traz{display:inline}
+#babel[data-f=volta] .pose[data-p=anda] .boca{display:none}
+.pata{transform-box:fill-box;transform-origin:50% 12%}#babel:is([data-f=ida],[data-f=volta]) .pata{animation:pata .64s ease-in-out infinite alternate}@keyframes pata{from{transform:rotate(-19deg)}to{transform:rotate(19deg)}}
+#babel:is([data-f=ida],[data-f=volta]) .passo{animation:passo .64s ease-in-out infinite}@keyframes passo{50%{transform:translateY(-3px)}}
+#babel[data-p=come]:not(.cheia,.susto) .mastiga{animation:mastiga 5.2s ease-in-out infinite}@keyframes mastiga{0%,8%{transform:none}18%,24%{transform:translateY(22px)}30%{transform:translateY(17px)}36%{transform:translateY(22px)}42%{transform:translateY(17px)}48%{transform:translateY(22px)}60%,100%{transform:none}}
 #babel:focus-visible .head{filter:drop-shadow(0 0 4px #ffb27a)}
 .sems{margin:0 0 14px}
 /* horário da semana: grelha no computador, lista por dia no telemóvel */
