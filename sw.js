@@ -1,5 +1,5 @@
 /* Abre sem internet: tenta a rede primeiro e usa a última cópia se não houver. */
-const C='planner-17';
+const C='planner-18';
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','vistas.css','local.js','google.js','sinc.js','config.js','dinheiro.js','estudo.js','compras.js','horario.js','fotos.js','links.js','squishy.js','mesa.js','natal.js','anonovo.js','festas.js','logos.webp','tema.js','casa.js','foto.jpg','ronrom.mp3','chuva.mp3','lareira.mp3','mar.mp3','trovao1.mp3','trovao2.mp3','trovao3.mp3','trovao4.mp3','manifest.json','icone-192.png','icone-512.png'].map(x=>new Request(x,{cache:'no-cache'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('planner-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||!(u.origin===location.origin||/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)))return;
